@@ -29,6 +29,8 @@
 
     /* ANNOUNCEMENT BAR */
     .ann { background: var(--teal-dark); color: var(--teal-light); text-align: center; padding: 0.55rem 1rem; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+    .ann a { color: var(--teal-light); text-decoration: none; border-bottom: 1px solid rgba(240,250,253,0.4); }
+    .ann a:hover { border-bottom-color: var(--teal-light); }
 
     /* NAV */
     nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 3rem; background: rgba(240,250,253,0.96); backdrop-filter: blur(16px); border-bottom: 1px solid var(--teal-mid); transition: box-shadow 0.3s; }
@@ -57,26 +59,16 @@
     .btn-p:hover { background: var(--mid); transform: translateY(-1px); }
     .btn-g { background: transparent; color: var(--teal-dark); padding: 0.9rem 2.2rem; border-radius: 100px; font-family: var(--font-b); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--teal-mid); transition: all 0.25s; display: inline-block; }
     .btn-g:hover { border-color: var(--teal-dark); transform: translateY(-1px); }
+    .btn-sms { background: transparent; color: var(--teal-dark); padding: 0.9rem 2.2rem; border-radius: 100px; font-family: var(--font-b); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; border: 1.5px solid var(--brown-light); transition: all 0.25s; display: inline-flex; align-items: center; gap: 7px; }
+    .btn-sms:hover { border-color: var(--teal-dark); background: rgba(51,93,90,0.05); transform: translateY(-1px); }
     .h-stats { display: flex; gap: 2.5rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--teal-mid); justify-content: center; }
     .hsn { font-family: var(--font-d); font-size: 36px; font-style: italic; color: var(--teal-dark); }
     .hsl { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--light); }
-    .hr { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1.25rem; }
-    .hcard { background: var(--white); border-radius: var(--rl); padding: 1.75rem 2rem; border: 1px solid var(--teal-mid); transition: transform 0.3s; }
-    .hcard:hover { transform: translateY(-3px); }
-    .hcard-ico { font-size: 22px; margin-bottom: 0.75rem; }
-    .hcard-t { font-family: var(--font-d); font-size: 20px; font-style: italic; font-weight: 300; color: var(--teal-dark); margin-bottom: 0.4rem; }
-    .hcard-s { font-size: 12px; color: var(--light); line-height: 1.7; }
-    .hcrow { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-    .hcard.acc { background: var(--teal-dark); border-color: var(--teal-dark); }
-    .hcard.acc .hcard-t { color: var(--teal-light); }
-    .hcard.acc .hcard-s { color: var(--teal-mid); }
-    .hcard.pw { background: var(--teal-mid); border-color: var(--teal-mid); }
-    .hcard.pw .hcard-t { color: var(--teal-dark); }
-    .hcard.pw .hcard-s { color: var(--mid); }
 
     /* TRUST BAR */
     .trust { background: var(--teal-dark); padding: 1.1rem 3rem; display: flex; align-items: center; justify-content: center; gap: 3rem; flex-wrap: wrap; }
     .ti { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal-light); }
+    .ti a { color: var(--teal-light); text-decoration: none; }
     .td { width: 4px; height: 4px; border-radius: 50%; background: var(--teal-mid); }
 
     /* SECTIONS */
@@ -109,11 +101,6 @@
     .pgrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 1rem; }
     .pc { background: var(--white); border-radius: var(--r); padding: 2rem 1.5rem; border: 1px solid var(--teal-mid); text-align: center; transition: all 0.25s; }
     .pc:hover { border-color: var(--teal-dark); transform: translateY(-2px); }
-    .pc.feat { background: var(--teal-dark); border-color: var(--teal-dark); box-shadow: 0 12px 40px rgba(51,93,90,0.2); }
-    .pc.feat .pl { color: var(--teal-mid); }
-    .pc.feat .pa { color: var(--teal-light); }
-    .pc.feat .ps { color: var(--teal-mid); }
-    .pc.feat .pn { color: var(--teal-mid); }
     .pc.qc { border: 1.5px dashed var(--teal-mid); }
     .pl { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brown-light); margin-bottom: 0.75rem; }
     .pa { font-family: var(--font-d); font-size: 48px; font-style: italic; color: var(--teal-dark); line-height: 1; margin-bottom: 0.5rem; }
@@ -156,17 +143,23 @@
     .pkd { width: 6px; height: 6px; border-radius: 50%; background: var(--brown-light); flex-shrink: 0; }
     .bpay-note { margin-top: 2rem; background: var(--teal-mid); border-radius: var(--r); padding: 1.25rem 1.5rem; border-left: 3px solid var(--teal-dark); font-size: 12px; color: var(--mid); line-height: 1.75; }
     .bpay-note strong { color: var(--teal-dark); display: block; margin-bottom: 4px; font-family: var(--font-d); font-size: 16px; font-style: italic; font-weight: 300; }
+    .bcontact-alt { margin-top: 1.5rem; background: var(--white); border-radius: var(--r); padding: 1.25rem 1.5rem; border: 1px solid var(--teal-mid); font-size: 12px; color: var(--mid); line-height: 1.9; }
+    .bcontact-alt strong { color: var(--teal-dark); display: block; margin-bottom: 6px; font-family: var(--font-d); font-size: 16px; font-style: italic; font-weight: 300; }
+    .bcontact-alt a { color: var(--teal-dark); text-decoration: none; font-weight: 500; }
+    .bcontact-alt a:hover { text-decoration: underline; }
     .bcal-embed { background: var(--white); border-radius: var(--rl); border: 1px solid var(--teal-mid); box-shadow: 0 20px 60px rgba(51,93,90,0.08); overflow: hidden; min-height: 700px; }
+    .bcal-note { font-size: 11px; color: var(--light); margin-top: 0.85rem; text-align: center; line-height: 1.6; font-style: italic; }
 
-    /* TESTIMONIALS */
-    .testi { background: var(--teal-mid); }
-    .testi .st { color: var(--teal-dark); }
-    .tgrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 1.5rem; }
-    .tcard { background: var(--white); border-radius: var(--rl); padding: 2.25rem; border: 1px solid rgba(199,218,223,0.5); transition: transform 0.25s; }
-    .tcard:hover { transform: translateY(-3px); }
-    .tstar { color: var(--brown-light); font-size: 14px; margin-bottom: 1rem; letter-spacing: 2px; }
-    .ttxt { font-family: var(--font-d); font-size: 18px; font-style: italic; font-weight: 300; color: var(--teal-dark); line-height: 1.65; margin-bottom: 1.25rem; }
-    .tauth { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--light); }
+    /* YELP CTA */
+    .yelp-cta { background: var(--white); }
+    .yelp-inner { max-width: 680px; margin: 0 auto; text-align: center; }
+    .yelp-inner .sey { text-align: center; }
+    .yelp-inner .st { text-align: center; }
+    .yelp-inner .ss { margin: 0 auto 2rem; text-align: center; }
+    .yelp-stars { font-size: 26px; letter-spacing: 4px; color: var(--brown-light); margin-bottom: 1.75rem; }
+    .btn-yelp { display: inline-flex; align-items: center; gap: 10px; background: #d32323; color: #fff; padding: 0.9rem 2.2rem; border-radius: 100px; font-family: var(--font-b); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; transition: all 0.25s; }
+    .btn-yelp:hover { background: #b01c1c; transform: translateY(-1px); }
+    .yelp-note { margin-top: 1.1rem; font-size: 11px; color: var(--light); letter-spacing: 0.04em; }
 
     /* FOOTER */
     footer { background: var(--dark); color: rgba(240,250,253,0.6); padding: 4.5rem 3rem 2.5rem; }
@@ -174,6 +167,9 @@
     .fbrand { display: flex; flex-direction: column; gap: 1rem; }
     .flogo-img { height: 64px; width: auto; opacity: 0.9; filter: brightness(0) invert(1) opacity(0.85); }
     .ftag { font-size: 11px; max-width: 240px; line-height: 1.75; }
+    .fcontact { display: flex; flex-direction: column; gap: 0.3rem; }
+    .fcontact a { font-size: 12px; color: rgba(240,250,253,0.7); text-decoration: none; transition: color 0.2s; }
+    .fcontact a:hover { color: var(--teal-light); }
     .fcol h5 { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,250,253,0.3); margin-bottom: 1.25rem; }
     .fcol a { display: block; font-size: 12px; color: rgba(240,250,253,0.55); text-decoration: none; margin-bottom: 0.6rem; transition: color 0.2s; }
     .fcol a:hover { color: var(--teal-light); }
@@ -185,8 +181,7 @@
       nav { padding: 0.75rem 1.5rem; }
       .nav-logo { height: 46px; }
       .nav-links { display: none; }
-      .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 4rem; gap: 3rem; }
-      .hr { display: none; }
+      .hero { padding: 7rem 1.5rem 4rem; }
       section { padding: 5rem 1.5rem; }
       .booking { grid-template-columns: 1fr; gap: 2.5rem; }
       .fg2 { grid-template-columns: 1fr; gap: 2rem; }
@@ -195,9 +190,12 @@
   </style>
     </head>
     <body>
-        <div class="ann">Text reminders 24 hrs before &amp; after every clean ✦ Austin, TX</div>
+        <div class="ann">Text us anytime · <a href="sms:5127668702">(512) 766-8702</a> · Austin, TX ✦ Text reminders before &amp; after every clean</div>
+
         <nav id="mnav">
-            <a href="#" aria-label="ATX Cleaning Co."> <img src="Plain_Logo.png" alt="ATX Cleaning Co." class="nav-logo"/> </a>
+            <a href="#" aria-label="ATX Cleaning Co.">
+                <img src="Plain_Logo.png" alt="ATX Cleaning Co." class="nav-logo"/>
+            </a>
             <div class="nav-links">
                 <a href="#services">Services</a>
                 <a href="#pricing">Pricing</a>
@@ -206,6 +204,7 @@
                 <a href="#booking" class="nav-btn">Request a clean</a>
             </div>
         </nav>
+
         <section class="hero" id="home">
             <div class="hbg2"></div>
             <div class="hero-logo-wrap">
@@ -216,8 +215,8 @@
                 <h1 class="h1">Your home,<br/><em>spotless.</em></h1>
                 <p class="h-sub">Trusted local cleaners. Reliable scheduling. A home that feels like a fresh start every time.</p>
                 <div class="h-acts">
-                    <a href="#booking" class="btn-p">Request a clean</a>
-                    <a href="#services" class="btn-g">See services</a>
+                    <a href="#booking" class="btn-p">Book below ↓</a>
+                    <a href="sms:5127668702" class="btn-sms">💬 Text us · (512) 766-8702</a>
                 </div>
                 <div class="h-stats">
                     <div>
@@ -235,23 +234,16 @@
                 </div>
             </div>
         </section>
+
         <div class="trust">
-            <div class="ti">
-                <div class="td"></div>                Vetted local cleaners
-            </div>
-            <div class="ti">
-                <div class="td"></div>                Secure payment via Stripe
-            </div>
-            <div class="ti">
-                <div class="td"></div>                Text updates on every booking
-            </div>
-            <div class="ti">
-                <div class="td"></div>                Non-toxic option available
-            </div>
-            <div class="ti">
-                <div class="td"></div>                Recurring discounts auto-applied
-            </div>
+            <div class="ti"><div class="td"></div>Vetted local cleaners</div>
+            <div class="ti"><div class="td"></div>Secure payment via Stripe</div>
+            <div class="ti"><div class="td"></div>Text updates on every booking</div>
+            <div class="ti"><div class="td"></div>Non-toxic option available</div>
+            <div class="ti"><div class="td"></div>Recurring discounts auto-applied</div>
+            <div class="ti"><div class="td"></div><a href="sms:5127668702">Text (512) 766-8702</a></div>
         </div>
+
         <section class="services" id="services">
             <div class="sh">
                 <p class="sey">What we do</p>
@@ -259,44 +251,15 @@
                 <p class="ss">From weekly maintenance to post-renovation deep cleans — we handle it all.</p>
             </div>
             <div class="sg">
-                <div class="svc">
-                    <div class="sico">🏠</div>
-                    <h3>Residential</h3>
-                    <p>Recurring or one-time home cleaning, tiered by square footage.</p>
-                    <span class="stag">Most popular</span>
-                </div>
-                <div class="svc">
-                    <div class="sico">🔨</div>
-                    <h3>Post-Renovation</h3>
-                    <p>Construction dust, paint residue, debris — we restore your space.</p>
-                    <span class="stag">Custom quote</span>
-                </div>
-                <div class="svc">
-                    <div class="sico">🏨</div>
-                    <h3>Airbnb / STR</h3>
-                    <p>Turnover cleans timed for check-in. Guest-ready every time.</p>
-                    <span class="stag">Recurring available</span>
-                </div>
-                <div class="svc">
-                    <div class="sico">💼</div>
-                    <h3>Small Office</h3>
-                    <p>Keep your workspace fresh on a schedule that works for your team.</p>
-                    <span class="stag">Weekly plans</span>
-                </div>
-                <div class="svc">
-                    <div class="sico">🚗</div>
-                    <h3>Garage</h3>
-                    <p>Full sweep, dust, and organize. Standalone or as an add-on.</p>
-                    <span class="stag">Add-on friendly</span>
-                </div>
-                <div class="svc">
-                    <div class="sico">📦</div>
-                    <h3>Move In / Out</h3>
-                    <p>Deep clean before you move in or leave a space spotless.</p>
-                    <span class="stag">Checklist included</span>
-                </div>
+                <div class="svc"><div class="sico">🏠</div><h3>Residential</h3><p>Recurring or one-time home cleaning, tiered by square footage.</p><span class="stag">Most popular</span></div>
+                <div class="svc"><div class="sico">🔨</div><h3>Post-Renovation</h3><p>Construction dust, paint residue, debris — we restore your space.</p><span class="stag">Custom quote</span></div>
+                <div class="svc"><div class="sico">🏨</div><h3>Airbnb / STR</h3><p>Turnover cleans timed for check-in. Guest-ready every time.</p><span class="stag">Recurring available</span></div>
+                <div class="svc"><div class="sico">💼</div><h3>Small Office</h3><p>Keep your workspace fresh on a schedule that works for your team.</p><span class="stag">Weekly plans</span></div>
+                <div class="svc"><div class="sico">🚗</div><h3>Garage</h3><p>Full sweep, dust, and organize. Standalone or as an add-on.</p><span class="stag">Add-on friendly</span></div>
+                <div class="svc"><div class="sico">📦</div><h3>Move In / Out</h3><p>Deep clean before you move in or leave a space spotless.</p><span class="stag">Checklist included</span></div>
             </div>
         </section>
+
         <section class="pricing" id="pricing">
             <div class="sh">
                 <p class="sey">Transparent pricing</p>
@@ -311,188 +274,71 @@
                 <button class="ptab" onclick="showTab('rno',this)">Post-renovation</button>
                 <button class="ptab" onclick="showTab('ofc',this)">Small office</button>
             </div>
+
             <div class="pp active" id="tab-std">
                 <div class="pgrid">
-                    <div class="pc">
-                        <p class="pl">Studio · 1BR</p>
-                        <p class="pa">$130</p>
-                        <p class="ps">Up to ~750 sq ft</p>
-                        <p class="pn">Biweekly from $117</p>
-                    </div>
-                    <div class="pc feat">
-                        <p class="pl">2BR · 2BA</p>
-                        <p class="pa">$175</p>
-                        <p class="ps">Up to ~1,200 sq ft</p>
-                        <p class="pn">Biweekly from $158</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">3BR · 2BA</p>
-                        <p class="pa">$215</p>
-                        <p class="ps">Up to ~1,800 sq ft</p>
-                        <p class="pn">Biweekly from $194</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">4BR · 3BA</p>
-                        <p class="pa">$260</p>
-                        <p class="ps">Up to ~2,400 sq ft</p>
-                        <p class="pn">Biweekly from $234</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">5BR+</p>
-                        <p class="pa">$310+</p>
-                        <p class="ps">2,400+ sq ft</p>
-                        <p class="pn">Custom quote available</p>
-                    </div>
+                    <div class="pc"><p class="pl">Studio · 1BR</p><p class="pa">$130</p><p class="ps">Up to ~750 sq ft</p><p class="pn">Biweekly from $117</p></div>
+                    <div class="pc"><p class="pl">2BR · 2BA</p><p class="pa">$175</p><p class="ps">Up to ~1,200 sq ft</p><p class="pn">Biweekly from $158</p></div>
+                    <div class="pc"><p class="pl">3BR · 2BA</p><p class="pa">$215</p><p class="ps">Up to ~1,800 sq ft</p><p class="pn">Biweekly from $194</p></div>
+                    <div class="pc"><p class="pl">4BR · 3BA</p><p class="pa">$260</p><p class="ps">Up to ~2,400 sq ft</p><p class="pn">Biweekly from $234</p></div>
+                    <div class="pc"><p class="pl">5BR+</p><p class="pa">$310+</p><p class="ps">2,400+ sq ft</p><p class="pn">Custom quote available</p></div>
                 </div>
             </div>
+
             <div class="pp" id="tab-deep">
                 <div class="pintro">Recommended for first-time clients or homes that haven't been cleaned in a while. Includes baseboards, inside cabinets, ceiling fans, window sills, and all the spots a standard clean skips.</div>
                 <div class="pgrid">
-                    <div class="pc">
-                        <p class="pl">Studio · 1BR</p>
-                        <p class="pa">$195</p>
-                        <p class="ps">Full deep clean</p>
-                    </div>
-                    <div class="pc feat">
-                        <p class="pl">2BR · 2BA</p>
-                        <p class="pa">$255</p>
-                        <p class="ps">Full deep clean</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">3BR · 2BA</p>
-                        <p class="pa">$295</p>
-                        <p class="ps">Full deep clean</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">4BR · 3BA</p>
-                        <p class="pa">$345</p>
-                        <p class="ps">Full deep clean</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">5BR+</p>
-                        <p class="pa">$400+</p>
-                        <p class="ps">Custom quote</p>
-                    </div>
+                    <div class="pc"><p class="pl">Studio · 1BR</p><p class="pa">$195</p><p class="ps">Full deep clean</p></div>
+                    <div class="pc"><p class="pl">2BR · 2BA</p><p class="pa">$255</p><p class="ps">Full deep clean</p></div>
+                    <div class="pc"><p class="pl">3BR · 2BA</p><p class="pa">$295</p><p class="ps">Full deep clean</p></div>
+                    <div class="pc"><p class="pl">4BR · 3BA</p><p class="pa">$345</p><p class="ps">Full deep clean</p></div>
+                    <div class="pc"><p class="pl">5BR+</p><p class="pa">$400+</p><p class="ps">Custom quote</p></div>
                 </div>
             </div>
+
             <div class="pp" id="tab-mv">
                 <div class="pintro">Full deep clean plus a move-out checklist. Includes inside appliances, all cabinets, closets, and a condition walkthrough. Perfect for security deposit protection.</div>
                 <div class="pgrid">
-                    <div class="pc">
-                        <p class="pl">Studio · 1BR</p>
-                        <p class="pa">$280</p>
-                        <p class="ps">Checklist included</p>
-                    </div>
-                    <div class="pc feat">
-                        <p class="pl">2BR · 2BA</p>
-                        <p class="pa">$340</p>
-                        <p class="ps">Checklist included</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">3BR · 2BA</p>
-                        <p class="pa">$385</p>
-                        <p class="ps">Checklist included</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">4BR · 3BA</p>
-                        <p class="pa">$440</p>
-                        <p class="ps">Checklist included</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">5BR+</p>
-                        <p class="pa">$500+</p>
-                        <p class="ps">Custom quote</p>
-                    </div>
+                    <div class="pc"><p class="pl">Studio · 1BR</p><p class="pa">$280</p><p class="ps">Checklist included</p></div>
+                    <div class="pc"><p class="pl">2BR · 2BA</p><p class="pa">$340</p><p class="ps">Checklist included</p></div>
+                    <div class="pc"><p class="pl">3BR · 2BA</p><p class="pa">$385</p><p class="ps">Checklist included</p></div>
+                    <div class="pc"><p class="pl">4BR · 3BA</p><p class="pa">$440</p><p class="ps">Checklist included</p></div>
+                    <div class="pc"><p class="pl">5BR+</p><p class="pa">$500+</p><p class="ps">Custom quote</p></div>
                 </div>
             </div>
+
             <div class="pp" id="tab-bnb">
                 <div class="pintro">Turnover cleans timed around your guest check-in and check-out. We handle linen changes, restocking, and making sure every corner is guest-ready. Recurring hosts get priority scheduling.</div>
                 <div class="pgrid">
-                    <div class="pc">
-                        <p class="pl">Studio · 1BR</p>
-                        <p class="pa">$110</p>
-                        <p class="ps">Per turnover</p>
-                        <p class="pn">Recurring rate available</p>
-                    </div>
-                    <div class="pc feat">
-                        <p class="pl">2BR · 2BA</p>
-                        <p class="pa">$150</p>
-                        <p class="ps">Per turnover</p>
-                        <p class="pn">Recurring rate available</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">3BR · 2BA</p>
-                        <p class="pa">$185</p>
-                        <p class="ps">Per turnover</p>
-                        <p class="pn">Recurring rate available</p>
-                    </div>
-                    <div class="pc">
-                        <p class="pl">4BR+</p>
-                        <p class="pa">$225+</p>
-                        <p class="ps">Per turnover</p>
-                        <p class="pn">Custom quote</p>
-                    </div>
-                    <div class="pc qc">
-                        <p class="pl">High-frequency hosts</p>
-                        <p class="pa">Let's talk</p>
-                        <p class="ps">Custom monthly rate · 8+ turnovers/month</p>
-                    </div>
+                    <div class="pc"><p class="pl">Studio · 1BR</p><p class="pa">$110</p><p class="ps">Per turnover</p><p class="pn">Recurring rate available</p></div>
+                    <div class="pc"><p class="pl">2BR · 2BA</p><p class="pa">$150</p><p class="ps">Per turnover</p><p class="pn">Recurring rate available</p></div>
+                    <div class="pc"><p class="pl">3BR · 2BA</p><p class="pa">$185</p><p class="ps">Per turnover</p><p class="pn">Recurring rate available</p></div>
+                    <div class="pc"><p class="pl">4BR+</p><p class="pa">$225+</p><p class="ps">Per turnover</p><p class="pn">Custom quote</p></div>
+                    <div class="pc qc"><p class="pl">High-frequency hosts</p><p class="pa">Let's talk</p><p class="ps">Custom monthly rate · 8+ turnovers/month</p></div>
                 </div>
             </div>
+
             <div class="pp" id="tab-rno">
                 <div class="pintro">Post-construction cleans are priced per project — every job is different. Send us a few photos and we'll get you a quote within 24 hours. No obligation.</div>
                 <div class="pgrid">
-                    <div class="pc qc">
-                        <p class="pl">Small space</p>
-                        <p class="pa">From $300</p>
-                        <p class="ps">Under 1,000 sq ft · light dust &amp; debris</p>
-                    </div>
-                    <div class="pc qc feat">
-                        <p class="pl">Mid-size home</p>
-                        <p class="pa">From $450</p>
-                        <p class="ps">1,000–2,500 sq ft · full renovation clean</p>
-                    </div>
-                    <div class="pc qc">
-                        <p class="pl">Large / full reno</p>
-                        <p class="pa">Custom</p>
-                        <p class="ps">2,500+ sq ft or heavy construction</p>
-                    </div>
-                    <div class="pc qc">
-                        <p class="pl">Commercial / builder</p>
-                        <p class="pa">Custom</p>
-                        <p class="ps">New builds, multi-unit, ongoing contracts</p>
-                    </div>
+                    <div class="pc qc"><p class="pl">Small space</p><p class="pa">From $300</p><p class="ps">Under 1,000 sq ft · light dust &amp; debris</p></div>
+                    <div class="pc qc"><p class="pl">Mid-size home</p><p class="pa">From $450</p><p class="ps">1,000–2,500 sq ft · full renovation clean</p></div>
+                    <div class="pc qc"><p class="pl">Large / full reno</p><p class="pa">Custom</p><p class="ps">2,500+ sq ft or heavy construction</p></div>
+                    <div class="pc qc"><p class="pl">Commercial / builder</p><p class="pa">Custom</p><p class="ps">New builds, multi-unit, ongoing contracts</p></div>
                 </div>
-                <div style="margin-top:1.5rem;padding:1.25rem 1.5rem;background:var(--teal-mid);border-radius:var(--r);font-size:12px;color:var(--mid);">📸 Send us photos and we'll quote within 24 hrs — no commitment needed.</div>
+                <div style="margin-top:1.5rem;padding:1.25rem 1.5rem;background:var(--teal-mid);border-radius:var(--r);font-size:12px;color:var(--mid);">📸 Text us photos and we'll quote within 24 hrs — <a href="sms:5127668702" style="color:var(--teal-dark);font-weight:500;">(512) 766-8702</a>. No commitment needed.</div>
             </div>
+
             <div class="pp" id="tab-ofc">
                 <div class="pintro">Small offices, studios, and shared workspaces. We work around your team's schedule — early morning, evenings, or weekends. Recurring clients get a locked-in rate.</div>
                 <div class="pgrid">
-                    <div class="pc qc">
-                        <p class="pl">Micro office</p>
-                        <p class="pa">From $120</p>
-                        <p class="ps">1–5 desks · under 500 sq ft</p>
-                        <p class="pn">Weekly from $100</p>
-                    </div>
-                    <div class="pc qc feat">
-                        <p class="pl">Small office</p>
-                        <p class="pa">From $175</p>
-                        <p class="ps">5–15 desks · 500–1,200 sq ft</p>
-                        <p class="pn">Weekly from $150</p>
-                    </div>
-                    <div class="pc qc">
-                        <p class="pl">Mid-size office</p>
-                        <p class="pa">From $250</p>
-                        <p class="ps">15–30 desks · up to 2,500 sq ft</p>
-                        <p class="pn">Custom recurring rate</p>
-                    </div>
-                    <div class="pc qc">
-                        <p class="pl">Studio / creative</p>
-                        <p class="pa">Custom</p>
-                        <p class="ps">Photography, salon, wellness studio, etc.</p>
-                    </div>
+                    <div class="pc qc"><p class="pl">Micro office</p><p class="pa">From $120</p><p class="ps">1–5 desks · under 500 sq ft</p><p class="pn">Weekly from $100</p></div>
+                    <div class="pc qc"><p class="pl">Small office</p><p class="pa">From $175</p><p class="ps">5–15 desks · 500–1,200 sq ft</p><p class="pn">Weekly from $150</p></div>
+                    <div class="pc qc"><p class="pl">Mid-size office</p><p class="pa">From $250</p><p class="ps">15–30 desks · up to 2,500 sq ft</p><p class="pn">Custom recurring rate</p></div>
+                    <div class="pc qc"><p class="pl">Studio / creative</p><p class="pa">Custom</p><p class="ps">Photography, salon, wellness studio, etc.</p></div>
                 </div>
             </div>
+
             <div class="rbanner">
                 <div>
                     <strong>Save with recurring cleanings</strong>
@@ -501,6 +347,7 @@
                 <a href="#booking" class="btn-p">Set up recurring</a>
             </div>
         </section>
+
         <section class="addons" id="addons">
             <div class="aintro">
                 <div>
@@ -510,58 +357,19 @@
                 <p class="ss">Select extras when you book — we'll take care of the rest.</p>
             </div>
             <div class="agrid">
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Non-toxic supplies</span>
-                    <span class="ap">+$25</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Interior oven</span>
-                    <span class="ap">+$35</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Laundry (wash + fold)</span>
-                    <span class="ap">+$25/load</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Interior cabinets</span>
-                    <span class="ap">+$40</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Move-out checklist</span>
-                    <span class="ap">+$45</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Pet hair deep clean</span>
-                    <span class="ap">+$45</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Interior windows</span>
-                    <span class="ap">+$30</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Interior fridge</span>
-                    <span class="ap">+$35</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Post-party cleanup</span>
-                    <span class="ap">+$60</span>
-                </div>
-                <div class="achip" onclick="this.classList.toggle('sel')">
-                    <div class="adot"></div>
-                    <span class="an">Organizing / declutter</span>
-                    <span class="ap">+$40</span>
-                </div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Non-toxic supplies</span><span class="ap">+$25</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Interior oven</span><span class="ap">+$35</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Laundry (wash + fold)</span><span class="ap">+$25/load</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Interior cabinets</span><span class="ap">+$40</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Move-out checklist</span><span class="ap">+$45</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Pet hair deep clean</span><span class="ap">+$45</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Interior windows</span><span class="ap">+$30</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Interior fridge</span><span class="ap">+$35</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Post-party cleanup</span><span class="ap">+$60</span></div>
+                <div class="achip" onclick="this.classList.toggle('sel')"><div class="adot"></div><span class="an">Organizing / declutter</span><span class="ap">+$40</span></div>
             </div>
         </section>
+
         <section class="how" id="how">
             <div class="how-bg"></div>
             <div class="sh" style="position:relative;z-index:1;">
@@ -572,12 +380,12 @@
                 <div class="step">
                     <span class="snum">01</span>
                     <h4>Request online</h4>
-                    <p>Pick your service, size, and a time that works. We'll confirm your cleaner within a few hours.</p>
+                    <p>Pick your service, size, and a preferred time. Submit your request and we'll be in touch to confirm.</p>
                 </div>
                 <div class="step">
                     <span class="snum">02</span>
-                    <h4>We remind you</h4>
-                    <p>Text reminder sent 24 hours before your clean. No surprises, no missed appointments.</p>
+                    <h4>We confirm</h4>
+                    <p>Once we verify availability, we'll reach out to lock in your booking. You'll get a text reminder 24 hours before.</p>
                 </div>
                 <div class="step">
                     <span class="snum">03</span>
@@ -587,71 +395,66 @@
                 <div class="step">
                     <span class="snum">04</span>
                     <h4>Done &amp; confirmed</h4>
-                    <p>Text when complete. Your card is only charged after the job is done — or pay by Zelle/Venmo if you prefer.</p>
+                    <p>We'll text you when complete. A Stripe payment link is sent to your phone or email — Apple Pay accepted. Zelle &amp; Venmo also work.</p>
                 </div>
             </div>
         </section>
+
         <section class="booking" id="booking">
             <div class="binfo">
                 <p class="sey">Request a cleaning</p>
                 <h2 class="st">Let's get your<br/>home sorted.</h2>
-                <p class="ss">Pick a date and time, answer a few quick questions, and we'll confirm your cleaner. Easy and no commitment until we reach out to confirm.</p>
+                <p class="ss">Fill out the form to submit your request. We'll review your preferred date and reach out to confirm — subject to availability. No charge until your clean is complete.</p>
                 <ul class="bperks">
-                    <li>
-                        <div class="pkd"></div>                        Select your service type &amp; home size
-                    </li>
-                    <li>
-                        <div class="pkd"></div>                        Choose your preferred date &amp; time
-                    </li>
-                    <li>
-                        <div class="pkd"></div>                        Card not charged until after your clean
-                    </li>
-                    <li>
-                        <div class="pkd"></div>                        24-hour text reminder included
-                    </li>
-                    <li>
-                        <div class="pkd"></div>                        Zelle &amp; Venmo also accepted
-                    </li>
+                    <li><div class="pkd"></div>Select your service type &amp; home size</li>
+                    <li><div class="pkd"></div>Choose a preferred date &amp; time</li>
+                    <li><div class="pkd"></div>We'll confirm availability and follow up with you</li>
+                    <li><div class="pkd"></div>No charge until after your clean is done</li>
+                    <li><div class="pkd"></div>24-hour text reminder once confirmed</li>
                 </ul>
                 <div class="bpay-note">
                     <strong>💳 Payment options</strong>
-                    If you select <strong>Credit/Debit card</strong> when booking, you'll be prompted to securely enter your card via Stripe — your card is <em>not charged</em> until after your cleaning is complete. Prefer <strong>Zelle or Venmo</strong>? Select that option and we'll send a payment request after your clean.
+                    After your clean, a <strong>Stripe payment link</strong> is sent to your phone or email — <strong>Apple Pay accepted</strong>. Prefer <strong>Zelle or Venmo</strong>? Just let us know when you book.
+                </div>
+                <div class="bcontact-alt">
+                    <strong>📲 Prefer to reach out directly?</strong>
+                    Text us at <a href="sms:5127668702">(512) 766-8702</a> — fastest way to get a response.<br/>
+                    Or email us at <a href="mailto:book.atxclean@gmail.com">book.atxclean@gmail.com</a>
                 </div>
             </div>
-            <div class="bcal-embed">
-                <div class="calendly-inline-widget" data-url="https://calendly.com/atxcleaningco?background_color=f0fafd&primary_color=335d5a" style="min-width:320px;height:700px;"></div>
-                <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
-            </div>
-        </section>
-        <section class="testi">
-            <div class="sh">
-                <p class="sey">What clients say</p>
-                <h2 class="st">People love coming home.</h2>
-            </div>
-            <div class="tgrid">
-                <div class="tcard">
-                    <div class="tstar">★★★★★</div>
-                    <p class="ttxt">"Always on time, easy to communicate with, and the place feels reset every time they leave."</p>
-                    <p class="tauth">Sarah M. · East Austin</p>
+            <div>
+                <div class="bcal-embed">
+                    <div class="calendly-inline-widget" data-url="https://calendly.com/atxcleaningco?background_color=f0fafd&primary_color=335d5a" style="min-width:320px;height:700px;"></div>
+                    <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
                 </div>
-                <div class="tcard">
-                    <div class="tstar">★★★★★</div>
-                    <p class="ttxt">"I use them for my Airbnb and the turnovers are smooth, reliable, and consistently guest-ready."</p>
-                    <p class="tauth">James T. · South Congress</p>
-                </div>
-                <div class="tcard">
-                    <div class="tstar">★★★★★</div>
-                    <p class="ttxt">"The post-renovation clean made such a difference. It finally felt like I could enjoy the space."</p>
-                    <p class="tauth">Lauren K. · Mueller</p>
-                </div>
+                <p class="bcal-note">Submitting a time is a request only — we'll follow up to confirm your booking based on availability.</p>
             </div>
         </section>
+
+        <!-- YELP CTA — replaces testimonials -->
+        <section class="yelp-cta">
+            <div class="yelp-inner">
+                <p class="sey">Reviews</p>
+                <h2 class="st">See what Austin is saying</h2>
+                <p class="ss">Real reviews from real Austin clients. See what people are saying about ATX Cleaning Co. on Yelp.</p>
+                <div class="yelp-stars">★★★★★</div>
+                <a href="https://www.yelp.com/biz/atx-cleaning-austin-2?utm_campaign=www_business_share_popup&utm_medium=copy_link&utm_source=(direct)" target="_blank" rel="noopener" class="btn-yelp">
+                    ⭐ Read our Yelp reviews
+                </a>
+                <p class="yelp-note">Opens in a new tab · yelp.com</p>
+            </div>
+        </section>
+
         <footer>
             <div class="fg2">
                 <div class="fbrand">
                     <img src="ATX_Cleaning_Co_Full_Logo.png" alt="ATX Cleaning Co." class="flogo-img"/>
                     <p class="ftag">Austin's trusted boutique home cleaning. Local crew, personal service, reliable results.</p>
-                    <div class="fsms">📱 Text reminders on every booking</div>
+                    <div class="fcontact">
+                        <a href="sms:5127668702">💬 Text (512) 766-8702</a>
+                        <a href="mailto:book.atxclean@gmail.com">✉ book.atxclean@gmail.com</a>
+                    </div>
+                    <div class="fsms">📱 Text reminders on every confirmed booking</div>
                 </div>
                 <div class="fcol">
                     <h5>Services</h5>
@@ -668,13 +471,15 @@
                     <a href="#pricing">Pricing</a>
                     <a href="#addons">Add-ons</a>
                     <a href="#booking">Request a clean</a>
+                    <a href="https://www.yelp.com/biz/atx-cleaning-austin-2?utm_campaign=www_business_share_popup&utm_medium=copy_link&utm_source=(direct)" target="_blank" rel="noopener">Yelp reviews</a>
                 </div>
             </div>
             <div class="fbot">
                 <span>© 2026 ATX Cleaning Co. · Austin, TX</span>
-                <span>Payments via Stripe · Scheduling via Calendly</span>
+                <span>Payments via Stripe · Apple Pay · Zelle · Venmo</span>
             </div>
         </footer>
+
         <script>
 function showTab(n,b){
   document.querySelectorAll('.pp').forEach(p=>p.classList.remove('active'));
@@ -693,6 +498,6 @@ document.querySelectorAll('.svc,.pc,.step,.tcard,.achip,.hcard').forEach(el=>{
   el.style.transition='opacity 0.5s ease,transform 0.5s ease';
   obs.observe(el);
 });
-</script>
+        </script>
     </body>
 </html>

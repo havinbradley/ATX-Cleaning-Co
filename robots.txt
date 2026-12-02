@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /index2.html
+Disallow: /request-confirmed.html
+
+Sitemap: https://atxcleaningco.com/sitemap.xml

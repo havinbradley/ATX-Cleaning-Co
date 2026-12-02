@@ -1,0 +1,2 @@
+# Keep the crew app source off the marketing site (the app deploys as its own Netlify site)
+/crew-app/*  /404  404!

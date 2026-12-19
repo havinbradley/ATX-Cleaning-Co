@@ -4,3 +4,7 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Runs the Next.js app (pages, API routes, server actions) as Netlify Functions.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

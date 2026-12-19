@@ -21,44 +21,44 @@ export const SERVICES: {
   {
     key: 'standard', label: 'Standard', cleanType: 'Basic', recurring: true,
     table: {
-      studio: { price: 145, minutes: 120 }, '2br': { price: 195, minutes: 150 }, '3br': { price: 235, minutes: 180 },
-      '4br': { price: 285, minutes: 210 }, '5br': { price: 340, minutes: 270 },
+      studio: { price: 140, minutes: 120 }, '2br': { price: 190, minutes: 150 }, '3br': { price: 225, minutes: 180 },
+      '4br': { price: 275, minutes: 210 }, '5br': { price: 325, minutes: 270 },
     },
   },
   {
     key: 'deep', label: 'Deep clean', cleanType: 'Deep', recurring: false,
     table: {
-      studio: { price: 215, minutes: 180 }, '2br': { price: 280, minutes: 225 }, '3br': { price: 325, minutes: 270 },
-      '4br': { price: 380, minutes: 315 }, '5br': { price: 440, minutes: 390 },
+      studio: { price: 205, minutes: 180 }, '2br': { price: 270, minutes: 225 }, '3br': { price: 310, minutes: 270 },
+      '4br': { price: 365, minutes: 315 }, '5br': { price: 420, minutes: 390 },
     },
   },
   {
     key: 'move', label: 'Move in / out', cleanType: 'Move-Out', recurring: false,
     table: {
-      studio: { price: 310, minutes: 210 }, '2br': { price: 375, minutes: 270 }, '3br': { price: 425, minutes: 330 },
-      '4br': { price: 485, minutes: 390 }, '5br': { price: 550, minutes: 450 },
+      studio: { price: 295, minutes: 210 }, '2br': { price: 360, minutes: 270 }, '3br': { price: 405, minutes: 330 },
+      '4br': { price: 465, minutes: 390 }, '5br': { price: 525, minutes: 450 },
     },
   },
   {
     key: 'airbnb', label: 'Airbnb / STR turnover', cleanType: 'Airbnb', recurring: true,
     table: {
-      studio: { price: 120, minutes: 90 }, '2br': { price: 165, minutes: 120 }, '3br': { price: 205, minutes: 150 },
-      '4br': { price: 250, minutes: 180 }, '5br': { price: 250, minutes: 180 },
+      studio: { price: 115, minutes: 90 }, '2br': { price: 160, minutes: 120 }, '3br': { price: 195, minutes: 150 },
+      '4br': { price: 235, minutes: 180 }, '5br': { price: 235, minutes: 180 },
     },
   },
 ];
 
 export const ADDONS: { key: string; label: string; price: number; minutes: number; perLoad?: boolean }[] = [
-  { key: 'nontoxic', label: 'Non-toxic supplies', price: 30, minutes: 0 },
-  { key: 'oven', label: 'Interior oven', price: 40, minutes: 30 },
-  { key: 'laundry', label: 'Laundry (wash + fold)', price: 30, minutes: 30, perLoad: true },
-  { key: 'cabinets', label: 'Interior cabinets', price: 45, minutes: 45 },
-  { key: 'moveout', label: 'Move-out checklist', price: 50, minutes: 45 },
-  { key: 'pethair', label: 'Pet hair deep clean', price: 50, minutes: 30 },
-  { key: 'windows', label: 'Interior windows', price: 35, minutes: 30 },
-  { key: 'fridge', label: 'Interior fridge', price: 40, minutes: 30 },
-  { key: 'party', label: 'Post-party cleanup', price: 65, minutes: 60 },
-  { key: 'organize', label: 'Organizing / declutter', price: 45, minutes: 45 },
+  { key: 'nontoxic', label: 'Non-toxic supplies', price: 25, minutes: 0 },
+  { key: 'oven', label: 'Interior oven', price: 35, minutes: 30 },
+  { key: 'laundry', label: 'Laundry (wash + fold)', price: 25, minutes: 30, perLoad: true },
+  { key: 'cabinets', label: 'Interior cabinets', price: 40, minutes: 45 },
+  { key: 'moveout', label: 'Move-out checklist', price: 45, minutes: 45 },
+  { key: 'pethair', label: 'Pet hair deep clean', price: 45, minutes: 30 },
+  { key: 'windows', label: 'Interior windows', price: 30, minutes: 30 },
+  { key: 'fridge', label: 'Interior fridge', price: 35, minutes: 30 },
+  { key: 'party', label: 'Post-party cleanup', price: 60, minutes: 60 },
+  { key: 'organize', label: 'Organizing / declutter', price: 40, minutes: 45 },
 ];
 
 export const FREQUENCIES: { key: Frequency; label: string; discount: number }[] = [
@@ -74,14 +74,16 @@ export type Quote = {
   addonsText: string; bedrooms: number; bathrooms: number; sqft: number;
 };
 
-export function quote(input: { service: string; size: string; addons?: Record<string, number> | string[]; frequency?: string }):
+/** basePrice: an existing client's usual price for this clean (no recurring discount on top of it). */
+export function quote(input: { service: string; size: string; addons?: Record<string, number> | string[]; frequency?: string; basePrice?: number | null }):
   Quote | { ok: false; error: string } {
   const svc = SERVICES.find((s) => s.key === input.service);
   const size = SIZES.find((s) => s.key === input.size);
   if (!svc || !size) return { ok: false, error: 'Pick a service and a home size.' };
-  const freq = FREQUENCIES.find((f) => f.key === input.frequency && (svc.recurring || f.key === 'once')) ?? FREQUENCIES[0];
-  const base = svc.table[size.key];
-  const lines: { label: string; amount: number }[] = [{ label: `${svc.label}, ${size.label}`, amount: base.price }];
+  const usual = input.basePrice != null && input.basePrice > 0 ? Math.round(input.basePrice) : null;
+  const freq = usual ? FREQUENCIES[0] : FREQUENCIES.find((f) => f.key === input.frequency && (svc.recurring || f.key === 'once')) ?? FREQUENCIES[0];
+  const base = usual ? { ...svc.table[size.key], price: usual } : svc.table[size.key];
+  const lines: { label: string; amount: number }[] = [{ label: usual ? `${svc.label}, your usual price` : `${svc.label}, ${size.label}`, amount: base.price }];
   let minutes = base.minutes;
 
   // addons can come as ['oven','fridge'] or { laundry: 2, oven: 1 }
@@ -99,7 +101,7 @@ export function quote(input: { service: string; size: string; addons?: Record<st
   if (freq.discount) lines.push({ label: `${freq.label.split(' (')[0]} discount`, amount: -Math.round(base.price * freq.discount) });
   const price = lines.reduce((s, l) => s + l.amount, 0);
   return {
-    ok: true, price, minutes, startingAt: size.key === '5br', cleanType: svc.cleanType,
+    ok: true, price, minutes, startingAt: !usual && size.key === '5br', cleanType: svc.cleanType,
     serviceLabel: svc.label, sizeLabel: size.label, frequency: freq.key, lines,
     addonsText: names.join(', '), bedrooms: size.bedrooms, bathrooms: size.bathrooms, sqft: size.sqft,
   };

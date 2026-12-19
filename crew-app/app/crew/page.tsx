@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { requireCrew } from '@/lib/auth';
 import { dict } from '@/lib/i18n';
 import { calendarItems } from '@/lib/jobs';
+import { vapidKeys } from '@/lib/push';
+import PushToggle from '@/components/PushToggle';
 import { addDaysKey, fmtDayKey, fmtTime, fromLocal, localDateKey, todayKey } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +11,8 @@ export const dynamic = 'force-dynamic';
 const SPAN = 14;
 
 export default async function CrewSchedule({ searchParams }: { searchParams: Promise<{ week?: string; m?: string }> }) {
-  const { user, crew } = await requireCrew();
+  const { user, crew, viewingAs } = await requireCrew();
+  const vapid = viewingAs ? null : (await vapidKeys()).publicKey;
   const t = dict(user.lang);
   const sp = await searchParams;
   const start = sp.week || todayKey();
@@ -20,6 +23,7 @@ export default async function CrewSchedule({ searchParams }: { searchParams: Pro
   return (
     <div>
       {sp.m === 'added' && <div className="flash ok">✓ {t.save}</div>}
+      {vapid && <PushToggle publicKey={vapid} lang={user.lang} compact />}
       <div className="row between">
         <h1 style={{ margin: 0 }}>{t.schedule}</h1>
         <div className="row">
@@ -61,6 +65,7 @@ export default async function CrewSchedule({ searchParams }: { searchParams: Pro
         );
       })}
       {items.length === 0 && <p className="muted" style={{ marginTop: '1rem' }}>{t.noJobs}</p>}
+      {vapid && <div style={{ marginTop: '1.5rem' }}><PushToggle publicKey={vapid} lang={user.lang} /></div>}
     </div>
   );
 }

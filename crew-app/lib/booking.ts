@@ -1,7 +1,7 @@
 import 'server-only';
 import { sql, getSetting, setSetting, ensureSchema } from './db';
 import { calendarItems, getJob, syncJobCalendar, announceRequest } from './jobs';
-import { pushClient, pushJob } from './notion';
+import { pushClient, pushJob, pushBooking } from './notion';
 import { notifyAdmin, textCrew } from './notify';
 import { sendText } from './sms';
 import { quote, Quote, SIZES, SERVICES, SizeKey } from './pricing';
@@ -261,6 +261,7 @@ export async function submitBooking(input: BookingInput) {
   const summary = `${client && client.name !== name ? `${client.name} (booked as ${name})` : name}${isNew ? ' (new client)' : ''}: ${q.serviceLabel}, ${q.sizeLabel}, ${when}, $${q.price}`;
 
   if (mode === 'approve') {
+    await pushBooking(b.id);
     await notifyAdmin({ kind: 'booking', message: `New online booking to approve. ${summary}. Open Home to approve it.` });
     await sendText(phone,
       `Hi ${name.split(' ')[0]}, thanks for booking with ATX Cleaning Co! We got your request for ${when} ($${q.price}). We'll text you to confirm shortly.`,
@@ -331,7 +332,7 @@ async function createJobFromBooking(bookingId: number, o: {
   const notes = [b.addons_text && `Add-ons: ${b.addons_text}`, b.frequency && b.frequency !== 'once' && `Wants ${b.frequency} cleanings`, b.notes]
     .filter(Boolean).join('\n') || null;
   const [j] = await sql`insert into jobs ${sql({
-    client_id: clientId, source: 'online', booking_id: bookingId,
+    client_id: clientId, source: 'online', booking_id: bookingId, notion_id: b.notion_id ?? null,
     status: o.schedule ? 'scheduled' : 'requested',
     crew_id: o.schedule ? o.crewId : null,
     offered_to_crew_id: o.crewId,
@@ -392,6 +393,7 @@ export async function declineBooking(id: number, reason: string | null, textClie
   const [b] = await sql`update bookings set status = 'declined', decided_at = now(), decline_reason = ${reason}
     where id = ${id} and status = 'pending' returning *`;
   if (!b) return;
+  await pushBooking(id);
   if (textClient) {
     await sendText(b.phone,
       `Hi ${b.name.split(' ')[0]}, this is ATX Cleaning Co. Unfortunately we can't take your booking for ${fmtDateTime(b.starts_at)}.${reason ? ` ${reason}` : ''} Reply here and we'll help find another option.`,

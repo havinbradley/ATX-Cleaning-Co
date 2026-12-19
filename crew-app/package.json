@@ -15,12 +15,14 @@
     "postgres": "^3.4.7",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "^5.16.13",
     "@types/node": "^22.18.0",
     "@types/react": "^19.1.12",
+    "@types/web-push": "^3.6.4",
     "typescript": "^5.9.2"
   }
 }

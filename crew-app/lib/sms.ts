@@ -1,5 +1,5 @@
 import 'server-only';
-import { sql } from './db';
+import { sql, getSetting } from './db';
 import { pushToPhone } from './push';
 
 /**
@@ -8,7 +8,10 @@ import { pushToPhone } from './push';
  * recipient, with a prefix saying who it was meant for. Without a Quo key nothing is sent,
  * but every text is still logged on the Activity page.
  */
-export function testMode() {
+/** On/off switch in Settings. Until it's been flipped there, TEST_MODE (default true) decides. */
+export async function testMode() {
+  const v = await getSetting<boolean>('test_mode');
+  if (typeof v === 'boolean') return v;
   return (process.env.TEST_MODE ?? 'true').toLowerCase() !== 'false';
 }
 
@@ -25,7 +28,8 @@ export async function sendText(to: string, body: string, label: string): Promise
   try { pushed = await pushToPhone(to, body); } catch (e) { console.error('push', e); }
   let dest = e164(to);
   let content = body;
-  if (testMode() && label !== 'you') {
+  const test = await testMode();
+  if (test && label !== 'you') {
     dest = e164(process.env.ADMIN_PHONE || '');
     content = `[TEST, meant for ${label}]\n${body}`;
   }
@@ -50,6 +54,6 @@ export async function sendText(to: string, body: string, label: string): Promise
     }
   }
   await sql`insert into activity (kind, message) values ('text',
-    ${`Text to ${label}${testMode() && label !== 'you' ? ' (test mode, sent to you)' : ''}: ${note}${pushed ? `. Push sent to ${pushed} device${pushed > 1 ? 's' : ''}` : ''}\n“${body}”`})`;
+    ${`Text to ${label}${test && label !== 'you' ? ' (test mode, sent to you)' : ''}: ${note}${pushed ? `. Push sent to ${pushed} device${pushed > 1 ? 's' : ''}` : ''}\n“${body}”`})`;
   return { ok, note };
 }

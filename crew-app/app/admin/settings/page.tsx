@@ -5,6 +5,7 @@ import { testMode } from '@/lib/sms';
 import { fmtDateTime } from '@/lib/time';
 import { syncNow } from '../../actions/admin';
 import { saveBookingRules } from '../../actions/bookings';
+import { setTestMode } from '../../actions/admin';
 import { getRules } from '@/lib/booking';
 import { vapidKeys } from '@/lib/push';
 import PushToggle from '@/components/PushToggle';
@@ -29,6 +30,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const last = await getSetting<any>('notion_last_sync');
   const rules = await getRules();
+  const test = await testMode();
   const quo = !!(process.env.QUO_API_KEY && process.env.QUO_FROM_NUMBER);
   return (
     <div className="narrow" style={{ margin: '0 auto' }}>
@@ -110,14 +112,18 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       )}
       <Status on={googleEnabled()} label="Google Calendar" help="One calendar per crew, shared with your Google account so you see them all in Google Calendar too." />
       <Status on={quo} label="Quo texting" help="Texts crews about new requests, texts clients suggested times, and texts you alerts." />
-      <div className="card">
-        <b>Test mode: {testMode() ? 'ON' : 'OFF'}</b>
-        <div className="small muted">
-          {testMode()
-            ? 'Every text goes to your own phone (ADMIN_PHONE), labeled with who it was meant for. Nothing reaches crews or clients.'
-            : 'Live: texts go to the real crews and clients.'}
+      <form action={setTestMode} className="card row between">
+        <div>
+          <b>Test mode: {test ? 'ON' : 'OFF'}</b>
+          <div className="small muted">
+            {test
+              ? 'Every text goes to your own phone, labeled with who it was meant for. Nothing reaches crews or clients by text. Push notifications still go to crews who turned them on.'
+              : 'Live: texts go to the real crews and clients.'}
+          </div>
         </div>
-      </div>
+        <input type="hidden" name="on" value={test ? 'false' : 'true'} />
+        <button className={test ? '' : 'secondary'}>{test ? 'Go live' : 'Turn test mode on'}</button>
+      </form>
     </div>
   );
 }

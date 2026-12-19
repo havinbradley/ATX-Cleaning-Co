@@ -27,6 +27,7 @@ export default async function JobDetail({ params, searchParams }: { params: Prom
       {sp.created && <div className="flash ok">Request sent. You’ll get a text when the crew answers.</div>}
       {sp.saved && <div className="flash ok">Saved. Notion and Google Calendar are updated.</div>}
       {sp.confirmed && <div className="flash ok">Confirmed and put on the crew’s calendar. They’ve been texted.</div>}
+      {sp.approved && <div className="flash ok">Booking approved. {j.status === 'scheduled' ? 'It’s on the crew’s calendar and the client was texted a confirmation.' : 'The crew was texted. The client gets a confirmation when they accept.'}</div>}
       {sp.resent && <div className="flash ok">Request re-sent.</div>}
 
       <div className="row between">
@@ -62,6 +63,7 @@ export default async function JobDetail({ params, searchParams }: { params: Prom
 
       <div className="card detail">
         <dl style={{ margin: 0 }}>
+          {j.booking_id && <><dt>Source</dt><dd><Link href={`/admin/bookings/${j.booking_id}`}>Online booking →</Link></dd></>}
           <dt>Home</dt><dd>{homeSize(j) || '—'}</dd>
           <dt>Address</dt><dd>{j.address || '—'}</dd>
           <dt>Add-ons / notes</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{j.addons || '—'}</dd>

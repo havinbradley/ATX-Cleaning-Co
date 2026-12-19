@@ -19,6 +19,18 @@ from their phones, everything lands on each crew's calendar, and Notion stays in
 - Job day: **Start** starts a timer, **I'm done** stops it, and they can take or upload photos.
 - Add my own job: their non-ATX cleans, once or repeating weekly, every 2 weeks, or monthly. They show as busy to you.
 
+**Online booking on atxcleaningco.com**
+- Clients pick a clean type, home size, how often, and add-ons, and see the price as they go.
+- They see live open start times. A time is open when a crew is free for the whole job plus the travel buffer on both sides,
+  counting ATX jobs, requests waiting on that crew, bookings waiting on you, the crew's own outside jobs, and their Google Calendar.
+  Job length comes from the clean type, size and add-ons (`lib/pricing.ts`).
+- Clients are recognized by phone or email. An existing client only sees their regular crew's openings, and their booking goes
+  straight to that crew (or onto the calendar, or to you, per **Settings → Online booking**).
+- New clients land on your Home screen as **New online bookings** with the price calculated. Approve picks the crew, creates the
+  client (and pushes them to Notion), and either sends the request or puts it on the calendar. The client gets a confirmation text
+  once a crew has it.
+- Settings: days, hours, travel buffer, minimum notice, how far ahead, closed dates, default crew pay %, and an on/off switch.
+
 **Test mode** (on by default): every text, to crews and clients, goes to your phone instead, labeled with who it was meant for.
 
 ## Setup (about 45 minutes, once)
@@ -34,7 +46,7 @@ The tables create themselves the first time the app runs.
 1. Netlify → Add new site → Import from GitHub → `atx-cleaning-co`.
 2. **Base directory: `crew-app`**. Netlify detects Next.js on its own.
 3. Add the environment variables below, then deploy.
-4. Optional: add a domain like `app.atxcleaningco.com`.
+4. **Domain management → Add a domain → `app.atxcleaningco.com`.** The booking form on the main site talks to the app through this address (see `/_redirects` at the repo root), so it's required for online booking.
 
 ### 3. Environment variables
 

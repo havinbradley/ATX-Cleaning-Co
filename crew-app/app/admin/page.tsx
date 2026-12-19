@@ -7,10 +7,13 @@ import { payText } from '@/lib/jobs';
 export const dynamic = 'force-dynamic';
 
 const KIND_PILL: Record<string, string> = {
-  accepted: 'green', completed: 'green', scheduled: 'green', suggested: 'amber', request: 'gray', started: 'gray', error: 'red', text: 'gray',
+  booking: 'amber', accepted: 'green', completed: 'green', scheduled: 'green', suggested: 'amber', request: 'gray', started: 'gray', error: 'red', text: 'gray',
 };
 
-export default async function AdminHome() {
+export default async function AdminHome({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const sp = await searchParams;
+  const bookings = await sql`select b.*, cr.name as crew_name from bookings b left join crews cr on cr.id = b.crew_id
+    where b.status = 'pending' order by b.starts_at`;
   const suggested = await sql`select j.*, c.name as client_name, c.phone as client_phone, s.slots, s.id as sid, cr.name as by_crew
     from jobs j left join clients c on c.id = j.client_id
     join lateral (select * from job_suggestions where job_id = j.id order by created_at desc limit 1) s on true
@@ -34,6 +37,26 @@ export default async function AdminHome() {
         <h1>Home</h1>
         <Link className="btn" href="/admin/jobs/new">+ New job request</Link>
       </div>
+
+      {sp.declined && <div className="flash ok">Booking declined.</div>}
+
+      {bookings.length > 0 && (
+        <>
+          <h2>New online bookings ({bookings.length})</h2>
+          {bookings.map((b) => (
+            <Link key={b.id} href={`/admin/bookings/${b.id}`} className="card link" style={{ borderLeft: '5px solid #f79009' }}>
+              <div className="row between">
+                <b>{b.name} · ${Number(b.price)}</b>
+                <span className={`pill ${b.is_new_client ? 'amber' : 'green'}`}>{b.is_new_client ? 'New client' : 'Existing client'}</span>
+              </div>
+              <div className="small muted">
+                {fmtDateTime(b.starts_at)} · {b.clean_type} · {fmtDuration(b.duration_min)}
+                {b.crew_name && ` · open slot: ${b.crew_name}`}{b.addons_text && ` · ${b.addons_text}`}
+              </div>
+            </Link>
+          ))}
+        </>
+      )}
 
       {suggested.length > 0 && (
         <>

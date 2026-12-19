@@ -144,6 +144,39 @@ create table if not exists settings (
   value jsonb
 );
 
+create table if not exists bookings (
+  id serial primary key,
+  status text not null default 'pending'
+    check (status in ('pending','approved','declined','auto_sent','auto_scheduled')),
+  client_id int references clients(id) on delete set null,
+  is_new_client boolean not null default true,
+  name text not null,
+  phone text not null,
+  email text,
+  address text,
+  service text,
+  size text,
+  clean_type text,
+  frequency text,
+  addons jsonb,
+  addons_text text,
+  notes text,
+  payment_pref text,
+  price numeric,
+  duration_min int not null,
+  starts_at timestamptz not null,
+  crew_id int references crews(id) on delete set null,
+  job_id int references jobs(id) on delete set null,
+  decline_reason text,
+  client_confirmed_at timestamptz,
+  decided_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table jobs add column if not exists source text not null default 'admin';
+alter table jobs add column if not exists booking_id int references bookings(id) on delete set null;
+
+create index if not exists bookings_status_idx on bookings(status, starts_at);
 create index if not exists jobs_starts_idx on jobs(starts_at);
 create index if not exists jobs_status_idx on jobs(status);
 create index if not exists activity_at_idx on activity(at desc);

@@ -5,6 +5,7 @@ import { notifyAdmin, textCrew } from './notify';
 import { sendText } from './sms';
 import { googleEnabled, upsertEvent, deleteEvent, listOutsideEvents } from './gcal';
 import { fmtDateTime, fmtDuration, occurrences, Repeat } from './time';
+import { confirmToClient } from './booking';
 
 export async function getJob(id: number) {
   return (await sql`select j.*, c.name as client_name, c.phone as client_phone, c.payment_pref,
@@ -102,6 +103,7 @@ export async function announceRequest(jobId: number) {
 export async function updateJob(jobId: number, f: Record<string, any>) {
   await sql`update jobs set ${sql(f)}, updated_at = now() where id = ${jobId}`;
   await afterChange(jobId);
+  if (f.status === 'scheduled') await confirmToClient(jobId);
 }
 
 export async function cancelJob(jobId: number) {
@@ -122,6 +124,7 @@ export async function confirmSuggestedTime(jobId: number, suggestionId: number, 
   });
   await sql`insert into activity (kind, message, job_id, crew_id) values ('scheduled',
     ${`You confirmed ${j.client_name} for ${fmtDateTime(slot)} with ${j.crew_name}`}, ${jobId}, ${s.crew_id})`;
+  await confirmToClient(jobId);
 }
 
 // ---------- crew actions ----------
@@ -143,6 +146,7 @@ export async function acceptJob(jobId: number, crewId: number) {
     kind: 'accepted', jobId, crewId,
     message: `${j.crew_name} accepted ${j.client_name || 'a job'} on ${fmtDateTime(j.starts_at)}. It's on their calendar.`,
   });
+  await confirmToClient(jobId);
   return true;
 }
 

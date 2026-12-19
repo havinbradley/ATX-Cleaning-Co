@@ -1,2 +1,5 @@
+# Online booking form -> crew app's booking API (same origin for the browser, no CORS needed)
+/api/booking/*  https://app.atxcleaningco.com/api/booking/:splat  200
+
 # Keep the crew app source off the marketing site (the app deploys as its own Netlify site)
 /crew-app/*  /404  404!

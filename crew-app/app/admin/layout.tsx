@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </nav>
       {testMode() && (
         <div className="testbar">
-          <b>Test mode:</b> every text (to crews and clients) goes to your phone instead. Turn off with TEST_MODE=false when you’re ready to go live.
+          <b>Test mode:</b> every text (to crews and clients) goes to your phone instead. Push notifications still reach crews who turned them on. Turn off with TEST_MODE=false when you’re ready to go live.
         </div>
       )}
       <main className="page">{children}</main>

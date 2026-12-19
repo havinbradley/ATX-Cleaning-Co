@@ -1,7 +1,12 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 
-export const metadata: Metadata = { title: 'ATX Cleaning Crew', description: 'Scheduling for ATX Cleaning Co' };
+export const metadata: Metadata = {
+  title: 'ATX Cleaning Crew',
+  description: 'Scheduling for ATX Cleaning Co',
+  appleWebApp: { capable: true, title: 'ATX Crew', statusBarStyle: 'default' },
+  icons: { icon: '/icon-192.png', apple: '/apple-touch-icon.png' },
+};
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#335d5a' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

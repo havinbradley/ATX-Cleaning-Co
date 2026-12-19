@@ -1,5 +1,6 @@
 import 'server-only';
 import { sql } from './db';
+import { pushToPhone } from './push';
 
 /**
  * Texts go out through Quo (formerly OpenPhone).
@@ -19,6 +20,9 @@ function e164(phone: string) {
 }
 
 export async function sendText(to: string, body: string, label: string): Promise<{ ok: boolean; note: string }> {
+  // Crews (and you) who turned on notifications in the app get a free push, even in test mode.
+  let pushed = 0;
+  try { pushed = await pushToPhone(to, body); } catch (e) { console.error('push', e); }
   let dest = e164(to);
   let content = body;
   if (testMode() && label !== 'you') {
@@ -46,6 +50,6 @@ export async function sendText(to: string, body: string, label: string): Promise
     }
   }
   await sql`insert into activity (kind, message) values ('text',
-    ${`Text to ${label}${testMode() && label !== 'you' ? ' (test mode, sent to you)' : ''}: ${note}\n“${body}”`})`;
+    ${`Text to ${label}${testMode() && label !== 'you' ? ' (test mode, sent to you)' : ''}: ${note}${pushed ? `. Push sent to ${pushed} device${pushed > 1 ? 's' : ''}` : ''}\n“${body}”`})`;
   return { ok, note };
 }

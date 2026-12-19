@@ -168,6 +168,8 @@ export async function pushJob(jobId: number) {
     }
     let page;
     if (j.notion_id) {
+      // An approved online booking takes over its "Online request" page, so give it the normal label.
+      if (j.source === 'online') props.Label = { title: [{ text: { content: jobLabel(j) } }] };
       page = await n(`/pages/${j.notion_id}`, { method: 'PATCH', body: JSON.stringify({ properties: props }) });
     } else {
       props.Label = { title: [{ text: { content: jobLabel(j) } }] };
@@ -178,6 +180,49 @@ export async function pushJob(jobId: number) {
   } catch (e) {
     await sql`update jobs set notion_dirty = true where id = ${jobId}`;
     console.error('pushJob', e);
+  }
+}
+
+/**
+ * An online booking waiting for your approval shows in Cleanings as Pending.
+ * When you approve it, the job takes over the same Notion page; when you decline it, it becomes Cancelled.
+ */
+export async function pushBooking(bookingId: number) {
+  if (!notionEnabled()) return;
+  const b = (await sql`select b.*, c.notion_id as client_notion_id, coalesce(cr.notion_name, cr.name) as crew_name
+    from bookings b left join clients c on c.id = b.client_id left join crews cr on cr.id = b.crew_id
+    where b.id = ${bookingId}`)[0];
+  if (!b || b.job_id) return;
+  try {
+    const props: any = {
+      Status: sel(b.status === 'declined' ? 'Cancelled' : 'Pending'),
+      'Charged to Client': num(b.price),
+      'Property Address': rt(b.address),
+      Notes: rt([
+        `Online booking${b.is_new_client ? ' (new client)' : ''}, waiting for approval in the app`,
+        `${b.name} · ${b.phone}${b.email ? ` · ${b.email}` : ''}`,
+        b.addons_text && `Add-ons: ${b.addons_text}`,
+        b.frequency && b.frequency !== 'once' && `Wants ${b.frequency} cleanings`,
+        b.notes,
+        b.status === 'declined' && `Declined${b.decline_reason ? `: ${b.decline_reason}` : ''}`,
+      ].filter(Boolean).join('\n')),
+    };
+    if (b.crew_name) props.Cleaner = sel(b.crew_name);
+    if (b.clean_type) props['Clean Type'] = sel(b.clean_type);
+    if (b.client_notion_id) props.Client = { relation: [{ id: b.client_notion_id }] };
+    const end = new Date(new Date(b.starts_at).getTime() + b.duration_min * 60000);
+    props.Date = { date: { start: new Date(b.starts_at).toISOString(), end: end.toISOString() } };
+    let page;
+    if (b.notion_id) {
+      page = await n(`/pages/${b.notion_id}`, { method: 'PATCH', body: JSON.stringify({ properties: props }) });
+    } else {
+      props.Label = { title: [{ text: { content: `Online request: ${b.name}` } }] };
+      props['Booking Source'] = sel('Website');
+      page = await n(`/pages`, { method: 'POST', body: JSON.stringify({ parent: { database_id: CLEANINGS_DB }, properties: props }) });
+    }
+    await sql`update bookings set notion_id = ${normId(page.id)} where id = ${bookingId}`;
+  } catch (e) {
+    console.error('pushBooking', e);
   }
 }
 
@@ -255,6 +300,8 @@ export async function syncFromNotion(): Promise<SyncResult> {
     const id = normId(p.id);
     const local = (await sql`select * from jobs where notion_id = ${id}`)[0];
     if (local?.notion_dirty) continue;
+    // Pending/declined online bookings live in the app until approved, so don't import them as jobs.
+    if (!local && (await sql`select 1 from bookings where notion_id = ${id}`).length) continue;
 
     const date = read(pr, 'Date');
     let starts_at: Date | null = null;

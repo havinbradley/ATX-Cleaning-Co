@@ -1,10 +1,10 @@
 import 'server-only';
 import { sql, getSetting, setSetting, ensureSchema } from './db';
 import { calendarItems, getJob, syncJobCalendar, announceRequest } from './jobs';
-import { pushClient, pushJob } from './notion';
+import { pushClient, pushJob, pushBooking } from './notion';
 import { notifyAdmin, textCrew } from './notify';
 import { sendText } from './sms';
-import { quote, Quote, SIZES } from './pricing';
+import { quote, Quote, SIZES, SERVICES, SizeKey } from './pricing';
 import { normalizePhone } from './auth';
 import { addDaysKey, fmtDateTime, fmtDayKey, fmtTime, fromLocal, todayKey } from './time';
 
@@ -144,12 +144,49 @@ async function eligibleCrews(client: any | null) {
   return { crewIds: active, regular: false, all: active };
 }
 
+// ---------- existing clients ----------
+function sizeFromClient(c: any): SizeKey | null {
+  const bd = Number(c?.bedrooms);
+  if (!bd) return null;
+  return bd <= 1 ? 'studio' : bd === 2 ? '2br' : bd === 3 ? '3br' : bd === 4 ? '4br' : '5br';
+}
+
+/**
+ * The client's most recent price for this kind of clean, from Notion history and jobs you entered.
+ * Online bookings are skipped because their price includes that visit's add-ons.
+ */
+async function usualPrice(clientId: number, cleanType: string) {
+  const r = await sql`select price from jobs where client_id = ${clientId} and clean_type = ${cleanType}
+    and source <> 'online' and price is not null and price > 0 and status <> 'cancelled' order by starts_at desc nulls last limit 1`;
+  return r.length ? Number(r[0].price) : null;
+}
+
+/** "Booked with us before?" lookup: is this phone a client, and what do they usually pay. */
+export async function lookupClient(phone: string) {
+  const client = await findClient(phone, null);
+  if (!client) return { ok: true as const, found: false };
+  const prices: Record<string, number | null> = {};
+  for (const svc of SERVICES) prices[svc.key] = await usualPrice(client.id, svc.cleanType);
+  return { ok: true as const, found: true, size: sizeFromClient(client), prices, hasAddress: !!client.address };
+}
+
+/** Existing clients get their usual price for that clean type, no size or frequency questions. */
+async function quoteFor(input: any, client: any | null) {
+  if (input.existing && client) {
+    const svc = SERVICES.find((x) => x.key === input.service);
+    const size = sizeFromClient(client) ?? (SIZES.some((x) => x.key === input.size) ? input.size : '2br');
+    const basePrice = svc ? await usualPrice(client.id, svc.cleanType) : null;
+    return quote({ ...input, size, basePrice, frequency: 'once' });
+  }
+  return quote(input);
+}
+
 export async function availability(input: any) {
   const rules = await getRules();
   if (!rules.enabled) return { ok: false as const, error: 'Online booking is paused. Text us at (512) 766-8702.' };
-  const q = quote(input);
-  if (!q.ok) return q;
   const client = await findClient(input.phone, input.email);
+  const q = await quoteFor(input, client);
+  if (!q.ok) return q;
   const el = await eligibleCrews(client);
   let days = await openSlots({ minutes: q.minutes, crewIds: el.crewIds, rules });
   // A regular crew that's booked solid shouldn't leave a good client with nothing to pick.
@@ -169,7 +206,7 @@ function publicQuote(q: Quote) {
 export type BookingInput = {
   service: string; size: string; addons?: Record<string, number> | string[]; frequency?: string;
   name: string; phone: string; email?: string; address?: string; notes?: string; payment_pref?: string;
-  date: string; time: string;
+  date: string; time: string; existing?: boolean;
 };
 
 const clean = (v: any, max = 500) => {
@@ -180,11 +217,12 @@ const clean = (v: any, max = 500) => {
 export async function submitBooking(input: BookingInput) {
   const rules = await getRules();
   if (!rules.enabled) return { ok: false as const, error: 'Online booking is paused. Text us at (512) 766-8702.' };
-  const q = quote(input);
-  if (!q.ok) return q;
-  const name = clean(input.name, 120);
   const phone = normalizePhone(input.phone || '').slice(-10);
   const email = clean(input.email, 200)?.toLowerCase() ?? null;
+  const client = await findClient(phone, email);
+  const q = await quoteFor(input, client);
+  if (!q.ok) return q;
+  const name = clean(input.name, 120) ?? (input.existing && client ? client.name : null);
   if (!name) return { ok: false as const, error: 'Please add your name.' };
   if (phone.length !== 10) return { ok: false as const, error: 'Please add a 10-digit phone number.' };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false as const, error: 'That email doesn’t look right.' };
@@ -192,7 +230,6 @@ export async function submitBooking(input: BookingInput) {
     return { ok: false as const, error: 'Pick a date and time.' };
   }
 
-  const client = await findClient(phone, email);
   const address = clean(input.address, 300) ?? client?.address ?? null;
   if (!address) return { ok: false as const, error: 'Please add the address for the clean.' };
 
@@ -214,7 +251,7 @@ export async function submitBooking(input: BookingInput) {
   const [b] = await sql`insert into bookings ${sql({
     status: 'pending', client_id: client?.id ?? null, is_new_client: isNew,
     name, phone, email, address,
-    service: input.service, size: input.size, clean_type: q.cleanType, frequency: q.frequency,
+    service: input.service, size: (input.existing && sizeFromClient(client)) || input.size, clean_type: q.cleanType, frequency: q.frequency,
     addons: sql.json((input.addons ?? {}) as any) as any, addons_text: q.addonsText || null,
     notes: clean(input.notes, 1000), payment_pref: clean(input.payment_pref, 40),
     price: q.price, duration_min: q.minutes, starts_at: startsAt, crew_id: crewId,
@@ -224,6 +261,7 @@ export async function submitBooking(input: BookingInput) {
   const summary = `${client && client.name !== name ? `${client.name} (booked as ${name})` : name}${isNew ? ' (new client)' : ''}: ${q.serviceLabel}, ${q.sizeLabel}, ${when}, $${q.price}`;
 
   if (mode === 'approve') {
+    await pushBooking(b.id);
     await notifyAdmin({ kind: 'booking', message: `New online booking to approve. ${summary}. Open Home to approve it.` });
     await sendText(phone,
       `Hi ${name.split(' ')[0]}, thanks for booking with ATX Cleaning Co! We got your request for ${when} ($${q.price}). We'll text you to confirm shortly.`,
@@ -294,7 +332,7 @@ async function createJobFromBooking(bookingId: number, o: {
   const notes = [b.addons_text && `Add-ons: ${b.addons_text}`, b.frequency && b.frequency !== 'once' && `Wants ${b.frequency} cleanings`, b.notes]
     .filter(Boolean).join('\n') || null;
   const [j] = await sql`insert into jobs ${sql({
-    client_id: clientId, source: 'online', booking_id: bookingId,
+    client_id: clientId, source: 'online', booking_id: bookingId, notion_id: b.notion_id ?? null,
     status: o.schedule ? 'scheduled' : 'requested',
     crew_id: o.schedule ? o.crewId : null,
     offered_to_crew_id: o.crewId,
@@ -355,6 +393,7 @@ export async function declineBooking(id: number, reason: string | null, textClie
   const [b] = await sql`update bookings set status = 'declined', decided_at = now(), decline_reason = ${reason}
     where id = ${id} and status = 'pending' returning *`;
   if (!b) return;
+  await pushBooking(id);
   if (textClient) {
     await sendText(b.phone,
       `Hi ${b.name.split(' ')[0]}, this is ATX Cleaning Co. Unfortunately we can't take your booking for ${fmtDateTime(b.starts_at)}.${reason ? ` ${reason}` : ''} Reply here and we'll help find another option.`,

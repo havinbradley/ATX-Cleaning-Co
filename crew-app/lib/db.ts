@@ -174,7 +174,17 @@ create table if not exists bookings (
 );
 
 alter table jobs add column if not exists source text not null default 'admin';
+alter table bookings add column if not exists notion_id text;
 alter table jobs add column if not exists booking_id int references bookings(id) on delete set null;
+
+create table if not exists push_subs (
+  id serial primary key,
+  user_id int not null references users(id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
 
 create index if not exists bookings_status_idx on bookings(status, starts_at);
 create index if not exists jobs_starts_idx on jobs(starts_at);

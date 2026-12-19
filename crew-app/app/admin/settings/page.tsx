@@ -6,6 +6,8 @@ import { fmtDateTime } from '@/lib/time';
 import { syncNow } from '../../actions/admin';
 import { saveBookingRules } from '../../actions/bookings';
 import { getRules } from '@/lib/booking';
+import { vapidKeys } from '@/lib/push';
+import PushToggle from '@/components/PushToggle';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -85,6 +87,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           and their Google Calendar. Job length comes from the clean type, home size and add-ons.
         </p>
       </form>
+
+      <h2>Notifications on this device</h2>
+      <p className="small muted">Get your alerts (new bookings, crew replies) as a free push on this phone or computer. Crews turn theirs on from their Schedule page.</p>
+      <PushToggle publicKey={(await vapidKeys()).publicKey} />
 
       <h2>Connections</h2>
       <Status on={notionEnabled()} label="Notion" help="Two-way sync with your Clients and Cleanings databases, every 5 minutes." />

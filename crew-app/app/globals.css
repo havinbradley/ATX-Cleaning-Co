@@ -123,3 +123,6 @@ tr:last-child td { border-bottom: 0; }
 
 .login { max-width: 380px; margin: 8vh auto; padding: 1rem; }
 .login img { width: 220px; display: block; margin: 0 auto 1.5rem; }
+.card.push { margin-bottom: 1rem; }
+.card.push p { margin: 0 0 .6rem; }
+.card.push p:last-child { margin-bottom: 0; }

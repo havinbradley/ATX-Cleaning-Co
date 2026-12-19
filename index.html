@@ -700,7 +700,12 @@ document.querySelectorAll('.svc,.pc,.step,.tcard,.achip,.hcard').forEach(el=>{
     if (!c || !c.services) throw new Error('bad config');
     if (c.enabled === false) { root.innerHTML = '<div class="bk-fail">Online booking is paused right now. ' + TEXT + '</div>'; return; }
     cfg = c; render();
-  }).catch(function(){ root.innerHTML = '<div class="bk-fail">Online booking is having a moment. ' + TEXT + '</div>'; });
+  }).catch(function(){
+    // Booking app not reachable: fall back to the Calendly request form so no one hits a dead end.
+    root.classList.remove('bk');
+    root.innerHTML = '<div class="calendly-inline-widget" data-url="https://calendly.com/atxcleaningco?background_color=f0fafd&primary_color=335d5a" style="min-width:320px;height:700px;"></div>';
+    var sc = document.createElement('script'); sc.src = 'https://assets.calendly.com/assets/external/widget.js'; sc.async = true; document.body.appendChild(sc);
+  });
 })();
         </script>
     </body>

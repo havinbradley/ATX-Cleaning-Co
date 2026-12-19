@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, hashPassword, normalizePhone, setViewAs } from '@/lib/auth';
-import { sql } from '@/lib/db';
+import { sql, setSetting } from '@/lib/db';
 import { fromLocal } from '@/lib/time';
 import { createRequest, updateJob, cancelJob, confirmSuggestedTime, announceRequest, syncJobCalendar } from '@/lib/jobs';
 import { pushClient, syncFromNotion, notionEnabled } from '@/lib/notion';
@@ -223,4 +223,12 @@ export async function syncNow() {
   const r = await syncFromNotion();
   for (const id of r.newRequests) await announceRequest(id);
   redirect(`/admin/settings?sync=${encodeURIComponent(`${r.clients} clients, ${r.jobs} cleanings updated`)}`);
+}
+
+export async function setTestMode(f: FormData) {
+  await requireAdmin();
+  const on = f.get('on') === 'true';
+  await setSetting('test_mode', on);
+  await sql`insert into activity (kind, message, seen) values ('settings', ${on ? 'You turned test mode on' : 'You turned test mode off. Texts now go to real crews and clients'}, true)`;
+  revalidatePath('/admin', 'layout');
 }
